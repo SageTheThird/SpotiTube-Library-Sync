@@ -69,3 +69,31 @@ topics can include reactions and long mixes. Therefore a music category is evide
 not confirmation that it is a music video. Keep explicit uncertainties and use
 user-reviewed video-type tags. Do not widen the run until the classification and
 refresh policy are approved. No playlist publishing, no production changes.
+
+## Offline facet preview (2026-12-25)
+
+The pilot checkpoint was copied to the laptop's Git-ignored cache. No new API calls.
+Run:
+
+    python -m beatbridge.curation_facets --profile ksajid505 --topic "Electronic music"
+    python -m beatbridge.curation_facets --profile nastygamer --videos-only --summary-only
+
+Provider categories and topics remain separate from literal title/channel text markers;
+a marker does not prove a video's actual media type. Durations are measured, not inferred
+genre or format. Strict video-label previews may be short rather than silently include
+unverified audio. The standard preview prioritizes explicit video labels and excludes
+review/unavailable entries, respects the channel cap and user-supplied previous selections,
+and does not publish. Selection history storage and fresh membership refresh remain pending.
+
+Results from previous 400-ID sample:
+
+| Profile | Music candidates | 2–10 minute | Explicit video-label candidates | Topic-channel suffix |
+|---|---:|---:|---:|---:|
+| Main | 154 | 148 | 16 | 65 |
+| Second | 188 | 183 | 4 | 150 |
+
+Provider Pop music topics: 98 / 127; Electronic music: 91 / 113; Hip hop music: 60 / 78.
+Tags overlap, not mutually exclusive. Ordinary 20-item previews succeeded for both.
+The second account is especially rich in audio-like Topic-channel labels; a video-first
+playlist must verify the selected references, not assume these are music videos.
+No new data or playlist published. No full inventory build or automatic publishing enabled.
