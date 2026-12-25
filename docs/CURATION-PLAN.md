@@ -1,0 +1,47 @@
+# BeatBridge curation extension — milestone 1
+
+Baseline: main commit 951a77b. Develop on feature/curation-preview, not the mini-PC deployment.
+Existing synchronization, account authentication, cron, and runtime data stay unchanged.
+
+## Current prototype
+
+A read-only, Git-ignored metadata snapshot lives at data/cache/curation-dev/catalog-snapshot.json.
+It retains provenance and separate platform/account sources, not credentials or audio. Snapshot
+dates are historical, not evidence of likes today. Refresh or remove expired API metadata
+within the permitted retention period; the preview refuses sources aged 30 days or more.
+Do not upload the snapshot, library contents, or account data to GitHub or AI services.
+YouTube Music and Spotify are inventoried but not used in this first YouTube-only selector.
+
+Run from the repository root:
+
+    python -m beatbridge.curation_preview --profile ksajid505 --size 20 --seed 42
+    python -m beatbridge.curation_preview --profile nastygamer --size 20 --seed 42
+    python -m unittest discover -s tests -v
+
+Use --summary-only to check counts without displaying titles. Use --exclude-id to avoid
+previously selected IDs. The preview limits repeats per channel (not necessarily artist),
+does not infer video type, genre or mood, does not know watch history, and writes nothing.
+An insufficient pool returns a nonzero exit code, never silently relaxes caps.
+
+## Next milestones
+
+1. Validate account-specific current enumeration, permissions, data retention and quota usage.
+   Document coverage ceilings and refresh dates. Use existing IDs and batch reads (50 per page).
+   Treat Spotify data under its own terms; no AI processing of Spotify content.
+2. Add a separate SQLite catalog with source provenance, user tags, selection history and
+   incremental refresh. Keep account records scoped; only publish approved, valid IDs.
+   Use user-provided tags or permitted source categories; do not infer unsupported attributes.
+3. Review multiple dry-run mixes with CJ, including video availability and explicit exclusions.
+   Record selections, not watch history. No automatic playlists yet.
+4. After approval, implement a separately disabled-by-default publisher for dedicated PRIVATE
+   playlists on the two accounts. Bound writes, retry, checkpoint, idempotency, and quota reserve.
+   Twenty tracks per profile plus two playlist creations costs 2,100 documented units; the actual
+   project's Google Cloud usage and normal sync needs must be measured before enabling.
+   Never remove or edit existing likes or playlists. Production deployment requires a separate
+   deliberate release; stop quickly on quota or auth errors and leave existing jobs alone.
+
+Official documentation:
+- https://developers.google.com/youtube/data/determine_quota_cost
+- https://developers.google.com/youtube/data/reference/rest/v3/videos/list
+- https://developers.google.com/youtube/terms/developer-policies
+- https://developer.spotify.com/personal/documentation/policy
