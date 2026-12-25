@@ -6,7 +6,7 @@ import re
 import sqlite3
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from beatbridge.curation_facets import facets
@@ -58,6 +58,12 @@ def group_records(records):
             assignments.add(("literal_format_marker",marker,profile))
         for t in literal_terms(r["title"]):
             assignments.add(("literal_title_term",t,profile))
+        extra=r.get("extra_snippet",{})
+        for t in sorted({term for tag in extra.get("tags",[]) for term in literal_terms(tag)}):
+            assignments.add(("uploader_tag_term",t,profile))
+        for source_key,kind in (("defaultLanguage","uploader_title_language"),("defaultAudioLanguage","uploader_audio_language")):
+            if extra.get(source_key):
+                assignments.add((kind,extra[source_key],profile))
         assignments.add(("duration_band",r["duration_band"],profile))
         if r["upload_date"]:
             assignments.add(("upload_decade",r["upload_date"][:3]+"0s",profile))
@@ -69,8 +75,14 @@ def group_records(records):
             "assignments":sorted(assignments)}
 
 
-def load_records(db, now):
+def load_records(db, now, extra=None):
     groups=defaultdict(list)
+    additional={}
+    if extra is not None:
+        for profile,i,t,m in extra.execute("SELECT profile,video_id,observed_at,metadata_json FROM extra"):
+            stamp=datetime.fromisoformat(t)
+            if timedelta(0)<=now-stamp<timedelta(days=30):
+                additional[profile,i]=(json.loads(m) or {}).get("snippet",{})
     for profile,i,c,t,m,checked in db.execute("""SELECT a.profile,a.video_id,d.classification,d.observed_at,d.metadata_json,a.checked_at
       FROM members a LEFT JOIN metadata d ON a.profile=d.profile AND a.video_id=d.video_id
       WHERE a.rating='like' ORDER BY a.profile,a.video_id"""):
@@ -81,6 +93,7 @@ def load_records(db, now):
         else:
             r=facets({"id":i,"classification":c,"observed_at":t,"metadata":json.loads(m)},now)
         r["profile"]=profile
+        r["extra_snippet"]=additional.get((profile,i),{})
         groups[i].append(r)
     return [group_records(v) for v in groups.values()]
 
@@ -160,13 +173,17 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db",type=Path,default=DEFAULT_DB)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--extra-db",type=Path)
     args=parser.parse_args()
     now=datetime.now(timezone.utc)
     db=sqlite3.connect(args.db.resolve().as_uri()+"?mode=ro",uri=True)
+    extra=sqlite3.connect(args.extra_db.resolve().as_uri()+"?mode=ro",uri=True) if args.extra_db else None
     try:
-        rows=load_records(db,now)
+        rows=load_records(db,now,extra)
     finally:
         db.close()
+        if extra is not None:
+            extra.close()
     aliases=duplicate_candidates(rows)
     summary=summarize(rows,aliases)
     args.out.mkdir(parents=True,exist_ok=False)

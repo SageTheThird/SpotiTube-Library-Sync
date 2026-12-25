@@ -32,3 +32,12 @@ class CategoriesTests(unittest.TestCase):
     def test_generic_music_has_missing_specific_topic_flag(self):
         r=group_records([item("x",topics=["Music"])])
         self.assertIn(("coverage","no_specific_music_topic","catalog"),r["assignments"])
+
+    def test_uploader_tags_and_audio_language_preserve_provenance(self):
+        r=item("x")
+        r["extra_snippet"]={"tags":["Bollywood hits","Punjabi song","generic"],"defaultLanguage":"en","defaultAudioLanguage":"pa"}
+        result=group_records([r])
+        self.assertIn(("uploader_tag_term","Bollywood","a"),result["assignments"])
+        self.assertIn(("uploader_audio_language","pa","a"),result["assignments"])
+        self.assertIn(("uploader_title_language","en","a"),result["assignments"])
+        self.assertEqual(result["pool"],"music_candidate")

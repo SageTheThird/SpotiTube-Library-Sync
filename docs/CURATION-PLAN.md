@@ -188,3 +188,27 @@ Next: test whether additional official title tags/audio language and independent
 permitted recording metadata improve specific topic coverage; review uncertain items.
 Do not claim categorization of recording-level duplicates or specific genres until
 the evidence supports it. No playlist automation enabled; zero additional API calls.
+
+## Additional official metadata and enriched categorization
+
+The 200-record extra-field pilot (50 uncertain and 50 sparse-topic per account)
+used 4 API reads. Uploader tags returned on 174/200, audio language on 90/200;
+title language returned on all 200 but is not sung language. Evidence supported
+targeted additional-field catalog expansion for music-category and uncertain records only.
+Used a separate 250-attempt capped, checkpointed workflow, reusing the pilot cache:
+191 further reads, 9,740 source-profile extra snippets cached, all account-scoped.
+Full raw selected tags and languages retained in Git-ignored extra-catalog-20261225.sqlite3.
+Both laptop and mini-PC copies matched by SHA-256 and passed integrity checks.
+
+Enriched index remains lossless (7,105 exact IDs, 11,503 memberships). 82,323 assignments;
+no triage changes based on uploader marketing text. Among 5,595 music candidates,
+1,371 have explicit audio language (46 distinct values; hi 247, pa 64, ur 45), 1,119
+have relevant literal uploader-tag terms; Bollywood 145, Hindi 225, Punjabi 105,
+House 177, Remix 419. 33 sparse-topic items gained relevant literal tag terms.
+Title language 5,595/5,595 is not audio language. These are overlapping source clues,
+not independently verified genre/identity claims. Only 32 provider topic labels;
+possible alias groups remain intact and unpublished. The review queue of 411
+is still unresolved; a later recording-level identification or user review step is
+necessary before claiming all music-only IDs with certainty. No playlists generated
+in this category milestone, no writes to YouTube library. Browser review:
+data/cache/curation-dev/categorization-enriched-20261225/review.html.
