@@ -97,3 +97,42 @@ Tags overlap, not mutually exclusive. Ordinary 20-item previews succeeded for bo
 The second account is especially rich in audio-like Topic-channel labels; a video-first
 playlist must verify the selected references, not assume these are music videos.
 No new data or playlist published. No full inventory build or automatic publishing enabled.
+
+## Expanded read-only inventory (2026-12-25)
+
+Implemented beatbridge/curation_inventory.py: account-scoped SQLite membership and raw selected
+video metadata; per-page and per-batch progress, attempts, cooldown, 500-attempt cap.
+Ran via ephemeral container on the mini-PC, not deployed. Completed 465 read attempts
+(under the cap), both profiles enriched in full for all enumerated confirmed IDs. No
+YouTube writes, no changes to existing sync configuration, no automatic publishing.
+Catalog is Git-ignored under data/cache/curation-catalog on the mini-PC and
+data/cache/curation-dev/inventory-20261225.sqlite3 on the laptop. Both copies verified
+by SHA-256 and SQLite integrity; zero confirmed IDs missing metadata rows (API-unavailable
+entries are still represented). Do not conflate IDs with distinct songs.
+
+| Profile | API-reported likes | Listed | Confirmed including historical recheck | Music category | Other | Uncertain | Unavailable |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Main | 5,956 | 4,991 | 5,141 | 3,750 | 826 | 393 | 172 |
+| Second | 6,362 | 5,000 | 6,362 | 5,236 | 742 | 361 | 23 |
+
+Main account has 815 reported likes not enumerated. No missing records were removed.
+Overlap comparison of the owner's account-scoped IDs: 4,398 shared; 743 main-only,
+1,964 second-only, 7,105 distinct observed video IDs, not distinct songs. No merged
+catalog or modification of the accounts.
+
+Facet preview: 3,748 / 5,233 music-category candidates after conservative title-marker
+review filter; 3,616 / 5,073 in 2–10 min band; 572 / 498 explicit-video-label candidates.
+Provider topic vocabularies are 32 and 31 respectively, including coarse music and
+non-music topics, with overlapping Pop, Electronic, Hip hop, Music of Asia, etc.
+CJ wants finer Indian/Bollywood and global subgenres; preserve original topic strings,
+support user tags and independently sourced, permissible metadata. Do not mistake
+upload dates for release dates or a geographic topic for an actual language.
+
+Cache retains the exact selected per-video response object, including ID, category,
+title/channel, upload date, duration, topic URLs and availability status, plus timestamps,
+source and request-attempt totals. It does NOT retain every possible API response field,
+auth credentials, audio, or full URLs with secrets. If finer tags/language are needed,
+expand the field mask on the next permitted refresh; avoid needless re-fetch. Ensure
+API metadata is refreshed or removed on its required retention cycle before scheduling
+persistent reuse. Local inventory storage is separate from the normal sync; no publish
+until the exact playlist preview and quota expenditure are approved.
