@@ -177,7 +177,10 @@ def apply_youtube_to_youtube_plan(
             video_id,
             rate_result["reason"],
         )
-        break
+        raise RuntimeError(
+            f"YouTube mirror stopped: {rate_result['reason']}; "
+            f"{plan['summary']['pending']} item(s) remain queued."
+        )
 
     return liked_video_ids
 

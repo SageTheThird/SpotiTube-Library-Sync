@@ -151,7 +151,10 @@ def apply_ytmusic_to_ytmusic_plan(
                 video_id,
                 exc,
             )
-            break
+            raise RuntimeError(
+                f"YouTube Music mirror stopped: {type(exc).__name__}; "
+                f"{plan['summary']['pending']} item(s) remain queued."
+            ) from exc
 
         entry["status"] = "liked"
         entry["liked_at"] = utc_now_iso()

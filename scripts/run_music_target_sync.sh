@@ -6,7 +6,19 @@ mkdir -p data/logs
 
 source_youtube_profile="${SOURCE_YOUTUBE_PROFILE:-ksajid505}"
 target_youtube_profile="${TARGET_YOUTUBE_PROFILE:-nastygamer}"
+set +e
+docker compose run --rm -T beatbridge python -m beatbridge.scheduled \
+  --source "$source_youtube_profile" --target "$target_youtube_profile" --quota-cooldown
+cooldown_status=$?
+set -e
+if [ "$cooldown_status" -eq 0 ]; then
+  exit 0
+elif [ "$cooldown_status" -ne 1 ]; then
+  echo "Quota check failed with exit code $cooldown_status"
+  exit "$cooldown_status"
+fi
 timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+run_started_at="$timestamp"
 echo "[$timestamp] starting BeatBridge music-target YouTube sync"
 
 plan_file="data/plans/youtube_${source_youtube_profile}_to_youtube_${target_youtube_profile}_plan.json"
@@ -41,6 +53,7 @@ else
       --direction yt-to-yt \
       --source-youtube-profile "$source_youtube_profile" \
       --target-youtube-profile "$target_youtube_profile" \
+      --limit 1000 \
       --no-browser
   youtube_status=$?
 fi
@@ -48,24 +61,10 @@ set -e
 
 if [ "$youtube_status" -ne 0 ]; then
   timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-  echo "[$timestamp] BeatBridge music-target YouTube sync failed: youtube=$youtube_status"
-  docker compose run --rm beatbridge python - <<'PY' || true
-from beatbridge.notifier import notify_sync_summary
-
-notify_sync_summary(
-    {
-        "direction": "yt-to-yt",
-        "mode": "scheduled",
-        "failed": True,
-        "workflows": [
-            {
-                "label": "Scheduled music-target YouTube sync",
-                "processed": 0,
-            }
-        ],
-    }
-)
-PY
+  echo "[$timestamp] BeatBridge music-target YouTube sync stopped: youtube=$youtube_status"
+  docker compose run --rm -T beatbridge python -m beatbridge.scheduled \
+    --source "$source_youtube_profile" --target "$target_youtube_profile" \
+    --plan-file "$plan_file" --started-at "$run_started_at" || true
   exit 1
 fi
 

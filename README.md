@@ -98,6 +98,14 @@ Auth checks do not send notifications. Plan-only runs also stay quiet by
 default so scheduled `plan-only` plus `apply-plan` flows only notify once, after
 the apply step.
 
+Notifications display Tashkent time (`UTC+05:00`). Mirror quota stops report
+`paused`, the number synced during that run, the remaining queue, and the quota
+reset time. Both scheduled jobs defer while that saved quota cooldown is active,
+then retry automatically. Other mirror errors remain failures. The last mirror
+stop is also saved in `data/logs/music-target-last-stop.json`; detailed errors
+remain in `data/logs/scheduled.log`. Unmatched items are search candidates that
+did not produce a confident match, separate from the mirror backfill queue.
+
 ## Commands
 
 Validate cached auth for unattended runs:
@@ -192,6 +200,24 @@ This is intentionally separate from the existing two-way flow. For the music
 account target, Spotify-to-YouTube should use `--include-reverse-imports` so
 tracks originally imported from the primary YouTube account can still land in
 the music YouTube account.
+
+## Reconcile YouTube Likes
+
+To audit older gaps using current YouTube ratings and saved source history:
+
+```powershell
+python scripts/reconcile_youtube_likes.py
+python scripts/reconcile_youtube_likes.py --queue
+```
+
+Reports and a missing-item CSV are saved under `data/exports/reconcile-*`.
+`--queue` backs up the previous mirror plan and installs a repair plan for the
+next scheduled music-target run; it does not add likes immediately. Existing
+target likes and dislikes are preserved. Unavailable items are reported separately.
+The audit checks the liked-video playlists and historical IDs, including items
+previously marked synced. Enumeration can omit older likes; the report records
+the returned counts and account totals. A fresh YouTube Music connection is still
+needed to compare its complete current catalog.
 
 ## YouTube Music To YouTube Music
 

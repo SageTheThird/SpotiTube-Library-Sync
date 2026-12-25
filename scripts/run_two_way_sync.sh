@@ -4,6 +4,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p data/logs
 
+set +e
+docker compose run --rm -T beatbridge python -m beatbridge.scheduled --quota-cooldown
+cooldown_status=$?
+set -e
+if [ "$cooldown_status" -eq 0 ]; then
+  exit 0
+elif [ "$cooldown_status" -ne 1 ]; then
+  echo "Quota check failed with exit code $cooldown_status"
+  exit "$cooldown_status"
+fi
+
 timestamp="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 echo "[$timestamp] starting BeatBridge two-way sync"
 
