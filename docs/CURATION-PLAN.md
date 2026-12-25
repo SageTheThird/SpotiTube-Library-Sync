@@ -45,3 +45,27 @@ Official documentation:
 - https://developers.google.com/youtube/data/reference/rest/v3/videos/list
 - https://developers.google.com/youtube/terms/developer-policies
 - https://developer.spotify.com/personal/documentation/policy
+
+## 400-video metadata pilot (2026-12-25)
+
+Script: beatbridge/curation_pilot.py. Local tests use synthetic responses. Executed on
+the mini-PC using its existing no-browser auth, after confirming the normal sync was
+not running and no quota cooldown was active. The script was streamed to an ephemeral
+container, not deployed. Checkpoint is local and Git-ignored under data/cache/curation-pilot.
+It records request attempts and persists each batch; later executions with the same
+run ID skip completed IDs. The first pass used eight requests, zero retries, zero
+writes to YouTube. The two profiles are kept separate.
+
+| Profile | Sample | Music category | Other category | Uncertain | Unavailable |
+|---|---:|---:|---:|---:|---:|
+| Main | 200 | 154 | 29 | 14 | 3 |
+| Second | 200 | 188 | 4 | 8 | 0 |
+
+Topic categories were returned for 376 of 400. These are counts for a deterministic
+historical sample, not current membership or a complete inventory. Spot-checks confirm
+that conventional music category excludes many unrelated videos but includes audio-only
+entries, while some genuine songs are categorized as Entertainment and music-related
+topics can include reactions and long mixes. Therefore a music category is evidence,
+not confirmation that it is a music video. Keep explicit uncertainties and use
+user-reviewed video-type tags. Do not widen the run until the classification and
+refresh policy are approved. No playlist publishing, no production changes.
