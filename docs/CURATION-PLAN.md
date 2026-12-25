@@ -157,3 +157,34 @@ Run locally with the Git-ignored SQLite catalog:
 Review JSON and HTML remain Git-ignored. Additional manually curated tags or independent
 trusted metadata are a later augmentation; no external metadata enrichment has been
 authorized or attempted. All 25 tests pass. No additional quota or production changes.
+
+## Categorization milestone (2026-12-25)
+
+CJ clarified: categorize the entire library first, then generate playlists. Music is the
+eligibility criterion; audio and video are both welcome. Video-only previews were proof
+of concept, not the target. No publishing or playlist generation in this milestone.
+
+Run locally:
+
+    python -m beatbridge.curation_categories --out data/cache/curation-dev/categorization-20261225
+
+The generated Git-ignored categories.sqlite3 contains every observed exact video ID,
+separate account membership, overlapping category labels with provenance, preserved
+possible-alias groups, and an empty user-tags table for later enrichment. The read-only
+browser review is locally searchable and filterable by triage, account, title, channel,
+duration band, provider topic, upload decade, or explicit publisher title wording.
+Source inventory remains unchanged. The viewer treats uploaded titles as text, not HTML;
+only explicit YouTube watch links are produced.
+
+Verified: 7,105 IDs, 11,503 account memberships, 66,264 provenance-preserving category
+assignments; SQLite integrity and viewer payload checks pass; 29 unit tests pass.
+5,595 music candidates, 411 review, 919 non-music category, 180 unavailable.
+137 exact normalized title+channel groups (140 additional IDs) are candidate aliases,
+not automatically merged recordings. 32 distinct provider topics, 404 music candidates
+without a specific music topic. Literal title terms include Remix (305 all IDs),
+Mashup (75), Punjabi (24), Hindi (19) and Bollywood (13). These term matches are
+not verified genres or languages, and are not exclusive. No data was discarded.
+Next: test whether additional official title tags/audio language and independent
+permitted recording metadata improve specific topic coverage; review uncertain items.
+Do not claim categorization of recording-level duplicates or specific genres until
+the evidence supports it. No playlist automation enabled; zero additional API calls.
