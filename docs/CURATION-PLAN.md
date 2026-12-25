@@ -136,3 +136,24 @@ expand the field mask on the next permitted refresh; avoid needless re-fetch. En
 API metadata is refreshed or removed on its required retention cycle before scheduling
 persistent reuse. Local inventory storage is separate from the normal sync; no publish
 until the exact playlist preview and quota expenditure are approved.
+
+## Mirrored video-first full-catalog review
+
+Implemented beatbridge/curation_mixes.py. It selects only shared, currently inventoried liked
+video IDs with explicit video-title labels in the fresh metadata for both profiles.
+Both accounts retain their original membership; the preview does not merge accounts
+or create playlists. The generator supports exclusions from previous preview files,
+per-channel caps, and overlapping provider topic filters without claiming those tags
+are precise subgenres. 481 shared candidates satisfy the strict video-label filter.
+Generated 6 x 20 tracks with no overlap among mixes, excluding prior pilot preview
+selections, in Music of Asia (64m), Rock (101m), Soul and R&B (70m), Electronic (70m),
+Hip-hop (70m) and Mixed Rediscovery (78m). Music of Asia is not specifically Bollywood.
+Actual music-video status is still unverified, even for explicit title labels.
+
+Run locally with the Git-ignored SQLite catalog:
+
+    python -m beatbridge.curation_mixes --out data/cache/curation-dev/another-review --size 20 --seed 42
+
+Review JSON and HTML remain Git-ignored. Additional manually curated tags or independent
+trusted metadata are a later augmentation; no external metadata enrichment has been
+authorized or attempted. All 25 tests pass. No additional quota or production changes.
